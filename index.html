@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f2a">
+<title>يارو — نجومك وباقتك</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0f2a}
+body{height:100dvh;position:fixed;inset:0;font-family:Cairo,Tahoma,sans-serif;color:#fdf6e8;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.layer{position:fixed;inset:0}
+.bg{position:fixed;inset:0;transition:opacity 1.6s ease;pointer-events:none}
+#bgNight{background:
+ radial-gradient(120% 45% at 50% 108%,rgba(255,170,120,.34),transparent 62%),
+ radial-gradient(60% 40% at 18% 22%,rgba(120,90,210,.24),transparent 70%),
+ radial-gradient(55% 35% at 84% 58%,rgba(70,120,200,.20),transparent 70%),
+ linear-gradient(180deg,#070a1f 0%,#111a46 48%,#27245a 80%,#4a2f5c 100%)}
+#bgBlush{opacity:0;background:
+ radial-gradient(75% 55% at 50% 40%,#6d3658 0%,transparent 75%),
+ radial-gradient(60% 40% at 90% 95%,rgba(150,80,110,.45),transparent 70%),
+ linear-gradient(170deg,#1d1030,#3a1a3c 55%,#1b0d26)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{transition:opacity 1.6s}
+#fx{z-index:90}
+.hidden{display:none!important}
+.fade{transition:opacity .9s ease}
+.gone{opacity:0!important;pointer-events:none!important}
+.gone *{pointer-events:none!important}
+
+#mute{position:fixed;z-index:80;top:max(8px,env(safe-area-inset-top));left:8px;width:36px;height:36px;border-radius:50%;opacity:.6;display:grid;place-items:center}
+#mute .x{display:none}#mute.off .x{display:block}#mute.off .w{display:none}
+
+/* ---------- phase 1 ---------- */
+#p1{z-index:10;pointer-events:none}
+#counter{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font:600 19px 'Cormorant Garamond',serif;letter-spacing:3px;color:#f6dfa8;opacity:.85;direction:ltr;white-space:nowrap}
+#headline{position:absolute;top:38%;width:100%;padding:0 20px;text-align:center;font:700 clamp(30px,8.4vw,54px)/1.6 'Aref Ruqaa',Amiri,serif;color:#fff4d8;text-shadow:0 0 18px rgba(255,214,140,.75),0 0 46px rgba(255,190,120,.4);animation:breathe 4s ease-in-out infinite;transition:opacity .6s}
+#headline.dim{opacity:0!important}
+@keyframes breathe{50%{filter:brightness(1.2)}}
+.star{position:fixed;left:0;top:0;z-index:12;pointer-events:auto;cursor:pointer;display:block;transform-origin:50% 50%}
+.star svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.star .glow{filter:drop-shadow(0 0 10px rgba(255,223,150,.95)) drop-shadow(0 0 30px rgba(255,196,110,.55))}
+.star .msg{position:absolute;left:19%;right:19%;top:29%;bottom:21%;display:flex;align-items:center;justify-content:center;text-align:center;color:#131b3a;font-weight:700;line-height:1.55}
+.star .msg span{display:block;width:100%}
+.star.docked .msg{left:13%;right:13%;top:28%;bottom:17%;line-height:1.35}
+.star .aura{opacity:0;transition:opacity .4s}
+.star.reading .aura{opacity:1}
+.star.shim .inner{animation:shim .7s ease}
+.star .inner{position:absolute;inset:0}
+@keyframes shim{30%{transform:scale(1.09) rotate(-4deg);filter:brightness(1.15)}60%{transform:scale(.98) rotate(3deg)}}
+#go{position:fixed;z-index:14;width:min(250px,68vw);aspect-ratio:1;pointer-events:auto;transform:translate(-50%,-50%);animation:goIn 1.1s cubic-bezier(.2,1.4,.4,1) both}
+#go svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,214,130,.95)) drop-shadow(0 0 44px rgba(255,180,90,.55))}
+#go span{position:absolute;left:21%;right:21%;top:34%;bottom:25%;display:grid;place-items:center;color:#131b3a;font:700 clamp(16px,5vw,21px)/1.6 'Aref Ruqaa',Amiri,serif}
+#go:active svg{filter:drop-shadow(0 0 30px #fff2c4) brightness(1.12)}
+@keyframes goIn{from{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-60deg)}}
+
+/* ---------- garden (bouquets) ---------- */
+#garden{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;overflow:hidden;transition:transform 1.2s cubic-bezier(.4,0,.2,1),opacity 1.4s}
+.cluster{transition:transform 1.25s cubic-bezier(.35,.9,.3,1),opacity .6s;pointer-events:visiblePainted;cursor:pointer}
+.sway{animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+.sway.bounce{animation:bounce .8s ease}
+@keyframes bounce{20%{transform:scale(1.1,.93) rotate(-3deg);filter:brightness(1.25)}45%{transform:scale(.95,1.07) rotate(3deg)}70%{transform:scale(1.02,.99) rotate(-1deg)}}
+.bloom{animation:bloom .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes bloom{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.grow{animation:grow .6s ease-out both}
+@keyframes grow{from{transform:scale(.1);opacity:0}}
+.wrapIn{animation:wrapIn 1.1s cubic-bezier(.2,1,.3,1) both}
+@keyframes wrapIn{from{transform:scale(.15,.7);opacity:0}}
+.band{animation:band .5s ease-out both}
+@keyframes band{from{transform:scaleX(0)}}
+.loop{animation:loop .9s cubic-bezier(.2,1.6,.4,1) .45s both}
+@keyframes loop{from{transform:scale(0) rotate(30deg);opacity:0}}
+.tail{animation:tail .9s ease-out .95s both}
+@keyframes tail{from{transform:scaleY(0);opacity:0}}
+#bow{pointer-events:visiblePainted;cursor:pointer}
+#bow .sway{animation-duration:6s}
+
+/* ---------- phase 2 ---------- */
+#p2{z-index:30;display:flex;flex-direction:column;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+#p2 h2{text-align:center;font:700 clamp(24px,7vw,36px) 'Aref Ruqaa',Amiri,serif;color:#ffe9ee;text-shadow:0 0 18px rgba(255,160,190,.7)}
+#area{flex:1;min-height:0}
+#dock{transition:transform .9s cubic-bezier(.6,0,.8,.3),opacity .8s}
+#dock.away{transform:translateY(110%);opacity:0;pointer-events:none}
+#dock.away *{pointer-events:none!important}
+#nameLine{direction:ltr;height:52px;display:flex;align-items:center;justify-content:center;font:600 36px 'Cormorant Garamond',serif;letter-spacing:4px;color:#fff1e6;text-shadow:0 0 14px rgba(255,180,200,.85);white-space:pre}
+#nameLine span.ch{display:inline-block;animation:spring .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes spring{from{transform:translateY(12px) scale(.4);opacity:0}}
+.caret{width:2px;height:.9em;background:#ffd9e4;box-shadow:0 0 10px 2px #ff9dbb;animation:blink 1s steps(2,start) infinite;margin-left:3px}
+@keyframes blink{to{visibility:hidden}}
+#nameLine.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#nudge{height:22px;text-align:center;font-size:14px;color:#ffc4d3;opacity:0;transition:opacity .4s}
+#kb{direction:ltr;width:min(560px,100%);margin:0 auto;padding:0 4px;pointer-events:auto}
+.row{display:flex;justify-content:center}
+.key{position:relative;width:10%;height:clamp(40px,7dvh,54px);font:600 clamp(25px,7.4vw,32px) 'Cormorant Garamond',serif;color:#fff4ec;text-shadow:0 0 10px rgba(255,190,205,.75);outline:0}
+.key::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,220,.6),transparent 68%);opacity:0;pointer-events:none}
+.key.hit{animation:dip .45s cubic-bezier(.3,1.8,.5,1)}
+.key.hit::after{animation:halo .6s ease-out}
+@keyframes dip{30%{transform:translateY(5px) scale(.86);color:#ffd27d}65%{transform:translateY(-3px) scale(1.1)}}
+@keyframes halo{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.8)}}
+.util{align-items:center;justify-content:space-between;padding:4px 14px 0}
+.util .key{width:auto;min-width:72px;font:600 17px Cairo,sans-serif;direction:rtl}
+#bksp{font-size:25px}
+#ok{color:#ffe3a8;text-shadow:0 0 12px #ffbf69,0 0 26px #ff8fab;font-size:21px}
+
+/* ---------- phase 3 ---------- */
+#dim{z-index:40;background:rgba(14,6,20,.48);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity 1.1s}
+#dim.on{opacity:1;pointer-events:auto}
+#env{position:fixed;left:0;top:0;width:260px;height:170px;z-index:45;cursor:pointer;perspective:900px;transition:transform 1.1s cubic-bezier(.45,0,.2,1),opacity .7s}
+#env>*{position:absolute;inset:0}
+#env .back{background:linear-gradient(#e9d6bd,#d9bfa0);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#env .front{z-index:3;filter:drop-shadow(0 -2px 3px rgba(90,50,30,.18))}
+#env .flap{z-index:4;height:104px;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.5,0,.3,1),z-index 0s .45s}
+#env .flap svg{display:block}
+#env.open .flap{transform:rotateX(178deg);z-index:1}
+#env .seal{z-index:5;inset:auto;left:104px;top:72px;width:52px;height:52px;position:absolute;transition:opacity .3s,transform .3s}
+#env.open .seal{opacity:0;transform:scale(1.4)}
+#envHint{position:fixed;z-index:46;transform:translateX(-50%);white-space:nowrap;font:700 22px 'Aref Ruqaa',Amiri,serif;color:#fff0e2;text-shadow:0 0 10px #000,0 0 18px #ff9fbc;animation:floaty 2.4s ease-in-out infinite;cursor:pointer}
+@keyframes floaty{50%{margin-top:-7px}}
+#paper{position:fixed;z-index:50;left:50%;top:50%;width:min(540px,calc(100% - 24px));height:min(700px,calc(100dvh - 76px));transform:translate(-50%,-50%) scale(.3) translateY(60px);opacity:0;pointer-events:none;transition:transform 1.1s cubic-bezier(.2,.9,.25,1),opacity .7s;background:#f7ecd5;border-radius:6px;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 60px rgba(150,105,50,.22);padding:14px}
+#paper.out{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#paper::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (max-width:899px){#paper{top:calc(50% + 62px);height:min(700px,calc(100dvh - 176px))}}
+#frame{position:relative;height:100%;border:1px solid rgba(140,100,55,.55);outline:1px solid rgba(140,100,55,.35);outline-offset:-6px;display:flex;flex-direction:column;padding:12px 6px 6px}
+#scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px 12px 16px;scrollbar-width:none;color:#2e2a2b;font:400 clamp(17px,4.8vw,20px)/2.05 Amiri,serif}
+#scroll p{margin-bottom:12px;min-height:1px}
+#done{height:44px;flex:none;font:700 21px 'Aref Ruqaa',Amiri,serif;color:#8a4b3c;text-shadow:0 0 12px rgba(255,190,110,.9);opacity:0;pointer-events:none;transition:opacity .9s;animation:breathe 2s infinite}
+#done.on{opacity:1;pointer-events:auto}
+
+/* ---------- phase 4 ---------- */
+#p4{z-index:55;display:grid;place-items:center;padding:16px;pointer-events:none}
+#card{width:min(380px,100%);text-align:center;pointer-events:auto;padding:22px 14px;border-radius:28px;background:linear-gradient(160deg,rgba(255,235,240,.13),rgba(255,235,240,.04));box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);transition:opacity .5s}
+#card.out{opacity:0}
+#q{font:700 clamp(24px,7vw,32px)/1.7 'Aref Ruqaa',Amiri,serif;margin-bottom:18px;text-shadow:0 0 16px rgba(255,190,205,.6)}
+.answers{display:flex;justify-content:center;gap:18px}
+.slot,.ans{width:128px;height:58px}
+.ans{position:relative;overflow:hidden;border-radius:18px;font:700 23px/58px Cairo,sans-serif;text-align:center;color:#fff;transform:none;transition:none;outline:0}
+.green{background:linear-gradient(150deg,#34d399,#047857);box-shadow:0 8px 22px rgba(16,185,129,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.red{background:linear-gradient(150deg,#fb7185,#9f1239);box-shadow:0 8px 22px rgba(225,29,72,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.ans i{position:absolute;border-radius:50%;width:20px;height:20px;margin:-10px;background:rgba(255,255,255,.75);animation:inner .7s ease-out forwards;pointer-events:none}
+@keyframes inner{to{transform:scale(14);opacity:0}}
+.ans.sheen::after{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:sheen .8s ease}
+@keyframes sheen{to{left:130%}}
+#runner{position:fixed;left:0;top:0;z-index:70;pointer-events:none}
+#toast{position:fixed;z-index:75;left:50%;top:14%;transform:translateX(-50%);white-space:nowrap;padding:8px 30px;border-radius:40px;background:rgba(255,244,230,.95);color:#3b1433;font:700 24px 'Aref Ruqaa',Amiri,serif;box-shadow:0 0 30px rgba(255,200,160,.7);opacity:0;pointer-events:none;transition:opacity .4s,top .4s}
+#toast.on{opacity:1;top:11%}
+#gaugeBox{width:100%;max-width:330px;margin:0 auto}
+#gauge{width:100%;display:block;overflow:visible;max-height:36dvh}
+#rim{transition:filter .3s,stroke .3s}
+#rim.bad{stroke:#e11d48;filter:drop-shadow(0 0 10px #ff2453)}
+#slider{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;direction:ltr;touch-action:none;cursor:pointer}
+#slider::-webkit-slider-runnable-track{height:12px;border-radius:8px;background:linear-gradient(90deg,#f59e0b var(--v),#1c1230 var(--v));box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)}
+#slider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd27d 45%,#a86a13);box-shadow:0 0 12px #ffbf55}
+#slider:active::-webkit-slider-thumb{box-shadow:0 0 28px 8px #ffbf55}
+#slider::-moz-range-track{height:12px;border-radius:8px;background:#1c1230}
+#slider::-moz-range-progress{height:12px;border-radius:8px;background:#f59e0b}
+#slider::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#ffd27d;box-shadow:0 0 14px #ffbf55}
+#gmsg{height:36px;font:700 22px 'Aref Ruqaa',Amiri,serif}
+.quake{animation:quake .35s linear}
+@keyframes quake{15%{transform:translate(-5px,2px)}30%{transform:translate(5px,-2px)}45%{transform:translate(-4px,-1px)}60%{transform:translate(3px,2px)}80%{transform:translate(-2px,0)}}
+
+/* ---------- phase 5 ---------- */
+#p5{z-index:35;display:grid;place-items:center;padding:24px;pointer-events:none;opacity:0;transition:opacity 2s}
+#p5.on{opacity:1}
+#p5 h1{text-align:center;font:700 clamp(34px,9.5vw,62px)/1.75 'Aref Ruqaa',Amiri,serif;color:#fff2d2;text-shadow:0 0 18px rgba(255,210,130,.85),0 0 50px rgba(255,160,140,.55),0 2px 8px #000;animation:breathe 4.5s infinite}
+#again{position:fixed;z-index:80;bottom:max(10px,env(safe-area-inset-bottom));left:12px;font-size:12px;opacity:.55;padding:8px}
+@media (max-height:600px){.util{padding-top:0}.key{height:38px}#nameLine{height:38px;font-size:28px}#nudge{height:16px}#q{margin-bottom:6px}#card{padding:10px 14px}#gauge{max-height:30dvh}}
+</style>
+</head>
+<body>
+<div class="bg" id="bgNight"></div>
+<div class="bg" id="bgBlush"></div>
+<canvas id="sky"></canvas>
+
+<section class="layer fade" id="p1">
+  <div id="counter">0 / 7</div>
+  <h1 id="headline">اضغطي لكي تري نجومك</h1>
+</section>
+
+<svg id="garden" aria-hidden="true"><defs id="defs"></defs><g id="wrapBack"></g><g id="flowers"></g><g id="wrapFront"></g><g id="bowLayer"></g></svg>
+
+<section class="layer fade hidden gone" id="p2">
+  <h2>أدخلي اسمك</h2>
+  <div id="area"></div>
+  <div id="dock">
+    <div id="nameLine"><span class="caret"></span></div>
+    <div id="nudge">اكتبي اسمك أولاً</div>
+    <div id="kb"></div>
+  </div>
+</section>
+
+<div class="layer" id="dim"></div>
+
+<div id="env" class="hidden" role="button" aria-label="افتحي الرسالة">
+  <div class="back"></div>
+  <svg class="front" viewBox="0 0 260 170"><path d="M0 8 L130 100 L0 168Z" fill="#f1e1c8"/><path d="M260 8 L130 100 L260 168Z" fill="#ecdac0"/><path d="M2 170 L118 86 Q130 78 142 86 L258 170Z" fill="#f6e9d3" stroke="#d8bd98"/></svg>
+  <div class="flap"><svg width="260" height="104" viewBox="0 0 260 104"><path d="M0 4 Q0 0 8 0 L252 0 Q260 0 260 4 L140 100 Q130 107 120 100Z" fill="#efdfc4" stroke="#cfae86"/></svg></div>
+  <svg class="seal" viewBox="0 0 52 52"><defs><radialGradient id="wax" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd0d6"/><stop offset=".55" stop-color="#d9808f"/><stop offset="1" stop-color="#9d4558"/></radialGradient></defs><path d="M26 2C35 1 39 7 45 10C52 15 48 23 50 29C49 38 43 39 39 45C32 52 27 47 20 49C11 49 10 41 6 36C0 29 5 23 4 17C8 9 15 11 18 5Z" fill="url(#wax)"/><path d="M26 37C17 31 14 26 15 21C17 15 23 15 26 20C29 15 35 15 37 21C38 26 35 31 26 37Z" fill="#ffe3e6" opacity=".88"/></svg>
+</div>
+<div id="envHint" class="hidden">افتحي الرسالة</div>
+
+<div id="paper"><div id="frame"><div id="scroll"></div><button id="done">اضغطي على الملف</button></div></div>
+
+<section class="layer hidden" id="p4"><div id="card" class="out"></div></section>
+<div id="toast"></div>
+
+<section class="layer hidden" id="p5"><h1>شكراً لك، ولا تغيري أجوبتك</h1></section>
+<button id="again" class="hidden">إعادة التجربة</button>
+
+<button id="mute" aria-label="كتم الصوت"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fdf0d5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5q3 3.500 0 7M19 6q5 6 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+<canvas id="fx"></canvas>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let W = innerWidth, H = innerHeight, phase = 1;
+
+function haptic() {
+  try { if (!navigator.userActivation || navigator.userActivation.hasBeenActive) navigator.vibrate?.(10); } catch (e) {}
+}
+
+/* ================= AUDIO ================= */
+const Sound = (() => {
+  const audio = new Audio();
+  const START = 15, FADE_IN = 4, VOL = .85; // ثانية البداية، ومدة الدخول التدريجي
+  audio.src = 'song.mp3'; audio.preload = 'auto'; audio.volume = 0;
+  audio.setAttribute('playsinline', '');
+  let ctx, gain, wired = false, muted = false, missing = false, fading = 0, level = 0, finished = false, seeked = false, fadedIn = false, ending = null;
+  audio.addEventListener('error', () => { missing = true; });
+  function seekStart() {
+    if (seeked || audio.readyState < 1) return;
+    seeked = true;
+    if (audio.duration > START) try { audio.currentTime = START; } catch (e) {}
+  }
+  function apply() {
+    try {
+      if (gain) { audio.volume = 1; gain.gain.value = muted ? 0 : level * VOL; }
+      else audio.volume = clamp(level * VOL, 0, 1);
+    } catch (e) {}
+  }
+  function ramp(to, seconds, curve, done) {
+    const t0 = performance.now(), from = level;
+    clearInterval(fading);
+    fading = setInterval(() => {
+      const k = clamp((performance.now() - t0) / (seconds * 1000), 0, 1);
+      level = from + (to - from) * curve(k); apply();
+      if (k === 1) { clearInterval(fading); done && done(); }
+    }, 60);
+  }
+  audio.addEventListener('loadedmetadata', seekStart);
+  audio.addEventListener('playing', () => { seekStart(); if (!fadedIn && !ending) { fadedIn = true; ramp(1, FADE_IN, k => k * k); } });
+  // إذا خلصت الأغنية قبل ما تخلص التجربة بترجع من الثانية 15
+  audio.addEventListener('ended', () => { if (finished) return; seeked = false; seekStart(); audio.play().catch(() => {}); });
+  function wire() {
+    if (wired) return; wired = true;
+    // file:// media routed through Web Audio is silently muted by browsers, so skip it there
+    if (location.protocol === 'file:') return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      const src = ctx.createMediaElementSource(audio);
+      gain = ctx.createGain();
+      src.connect(gain); gain.connect(ctx.destination);
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (e) { gain = null; }
+  }
+  function unlock() {
+    if (missing || finished) return;
+    wire(); seekStart(); apply();
+    try { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); } catch (e) {}
+    if (audio.paused) { const p = audio.play(); if (p) p.catch(() => {}); }
+  }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, unlock, { capture: true, passive: true }));
+  return {
+    toggle() { muted = !muted; audio.muted = muted; apply(); return muted; },
+    fadeOut(seconds) {
+      return ending || (ending = new Promise(resolve => {
+        ramp(0, seconds, k => 1 - Math.pow(1 - k, 1.6), () => { finished = true; audio.pause(); resolve(); });
+      }));
+    }
+  };
+})();
+$('#mute').addEventListener('click', e => { $('#mute').classList.toggle('off', Sound.toggle()); });
+
+/* ================= FX + SKY CANVAS ================= */
+const fxC = $('#fx'), fx = fxC.getContext('2d'), skyC = $('#sky'), sky = skyC.getContext('2d');
+let P = [], bgStars = [], shoot = null, shootAt = 2500;
+const PAL = {
+  1: ['#ffe6a8', '#fff8e7', '#ffd27d'],
+  2: ['#ffc2d4', '#ffe3ec', '#e9c8ff', '#ffd9c2'],
+  3: ['#f4d79a', '#ffeac0', '#d9a860'],
+  4: ['#4ee0a8', '#ff6b87', '#ffe6a8'],
+  5: ['#ffd27d', '#f7b267', '#ffecc4']
+};
+const sprites = new Map();
+function sprite(color) {
+  let s = sprites.get(color);
+  if (!s) {
+    s = document.createElement('canvas'); s.width = s.height = 32;
+    const c = s.getContext('2d'), g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, '#fff'); g.addColorStop(.2, color); g.addColorStop(.45, color + '66'); g.addColorStop(1, color + '00');
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32); sprites.set(color, s);
+  }
+  return s;
+}
+function add(p) { if (P.length > 700) P.splice(0, 60); p.t = 0; P.push(p); }
+function sparks(x, y, n, colors = PAL[phase], speed = 130, size = 9) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, 6.283), v = rand(.2, 1) * speed;
+    add({ k: 'dot', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(.5, 1.2), r: rand(.4, 1) * size, c: pick(colors), g: 30, drag: 2.2 });
+  }
+}
+function ring(x, y, color = PAL[phase][0], max = 55, life = .7) { add({ k: 'ring', x, y, c: color, max, life }); }
+function petals(x, y, n, colors, spread = 30) {
+  for (let i = 0; i < n; i++)
+    add({ k: 'petal', x: x + rand(-spread, spread), y: y + rand(-spread, spread) * .6, vx: rand(-50, 50), vy: rand(-70, 10), g: 80, drag: 1.2, life: rand(1.3, 2.4), r: rand(3.5, 6.5), c: pick(colors), a: rand(0, 6), va: rand(-4, 4) });
+}
+function rise(x, y, blossom) {
+  add({ k: blossom ? 'blossom' : 'dot', x, y, vx: rand(-14, 14), vy: rand(-50, -16), g: -3, drag: .1, life: rand(2.5, 4.5), r: blossom ? rand(5, 10) : rand(3, 7), c: pick(PAL[5]), a: rand(0, 6), va: rand(-1, 1) });
+}
+// curved stardust comet from a key up to a bloom
+function comet(x0, y0, x1, y1, color) {
+  add({ k: 'comet', x0, y0, x1, y1, cx: (x0 + x1) / 2 + rand(-110, 110), cy: Math.min(y0, y1) + rand(-20, 80), c: color, life: .7 });
+}
+
+function resizeCanvas() {
+  W = innerWidth; H = innerHeight;
+  const d = Math.min(devicePixelRatio || 1, 2);
+  for (const c of [fxC, skyC]) { c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+  bgStars = Array.from({ length: Math.min(230, W * H / 3800) | 0 }, () => ({ x: rand(0, W), y: rand(0, H * .92), r: Math.random() ** 3 * 1.5 + .35, p: rand(0, 6), s: rand(.6, 2.4) }));
+}
+
+let last = performance.now(), emberAcc = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const T = now / 1000;
+  if (skyC.style.opacity !== '0') {
+    sky.clearRect(0, 0, W, H);
+    sky.fillStyle = '#fff6df';
+    for (const s of bgStars) {
+      sky.globalAlpha = .35 + .6 * Math.abs(Math.sin(T * s.s * .7 + s.p));
+      sky.beginPath(); sky.arc(s.x, s.y, s.r, 0, 6.283); sky.fill();
+    }
+    if (!shoot && now > shootAt) shoot = { x: rand(W * .25, W), y: rand(20, H * .35), t: 0 };
+    if (shoot) {
+      shoot.t += dt;
+      const x = shoot.x - shoot.t * 420, y = shoot.y + shoot.t * 190;
+      const g = sky.createLinearGradient(x, y, x + 90, y - 41);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0');
+      sky.globalAlpha = Math.sin(Math.min(1, shoot.t / .9) * Math.PI);
+      sky.strokeStyle = g; sky.lineWidth = 1.6;
+      sky.beginPath(); sky.moveTo(x, y); sky.lineTo(x + 90, y - 41); sky.stroke();
+      if (shoot.t > .9) { shoot = null; shootAt = now + rand(3500, 8000); }
+    }
+    sky.globalAlpha = 1;
+  }
+  if (phase === 5) { emberAcc += dt; if (emberAcc > .13) { emberAcc = 0; rise(rand(0, W), H + 8, Math.random() < .08); } }
+
+  fx.clearRect(0, 0, W, H);
+  let n = 0;
+  for (const p of P) {
+    p.t += dt;
+    const k = p.t / p.life;
+    if (k >= 1) { if (p.k === 'comet') { sparks(p.x1, p.y1, 14, [p.c, '#fff3d0'], 120, 9); ring(p.x1, p.y1, p.c, 45); } continue; }
+    P[n++] = p;
+    if (p.k === 'ring') {
+      fx.globalAlpha = (1 - k) * .8; fx.strokeStyle = p.c; fx.lineWidth = 2 * (1 - k) + .5;
+      fx.beginPath(); fx.arc(p.x, p.y, 4 + p.max * (1 - (1 - k) ** 3), 0, 6.283); fx.stroke();
+    } else if (p.k === 'comet') {
+      const e = k * k * (3 - 2 * k);
+      for (let i = 0; i < 14; i++) {
+        const u = e - i * .022; if (u < 0) break;
+        const x = (1 - u) ** 2 * p.x0 + 2 * (1 - u) * u * p.cx + u * u * p.x1;
+        const y = (1 - u) ** 2 * p.y0 + 2 * (1 - u) * u * p.cy + u * u * p.y1;
+        const r = 11 * (1 - i / 15);
+        fx.globalAlpha = 1 - i / 15;
+        fx.drawImage(sprite(p.c), x - r, y - r, r * 2, r * 2);
+      }
+    } else {
+      const drag = Math.exp(-p.drag * dt);
+      p.vx *= drag; p.vy = p.vy * drag + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      fx.globalAlpha = Math.min(1, (1 - k) * 1.7);
+      if (p.k === 'dot') { const r = p.r * (1 - k * .4); fx.drawImage(sprite(p.c), p.x - r, p.y - r, r * 2, r * 2); }
+      else if (p.k === 'letter') { fx.fillStyle = p.c; fx.font = `600 ${30 - 8 * k}px 'Cormorant Garamond',serif`; fx.textAlign = 'center'; fx.fillText(p.ch, p.x, p.y); }
+      else {
+        p.a += p.va * dt;
+        fx.save(); fx.translate(p.x, p.y); fx.rotate(p.a); fx.fillStyle = p.c;
+        if (p.k === 'petal') { fx.scale(1, .55 + .4 * Math.sin(p.t * 5 + p.a)); fx.beginPath(); fx.ellipse(0, 0, p.r, p.r * .65, 0, 0, 6.283); fx.fill(); }
+        else {
+          for (let i = 0; i < 5; i++) { fx.rotate(1.2566); fx.beginPath(); fx.ellipse(0, -p.r * .65, p.r * .42, p.r * .65, 0, 0, 6.283); fx.fill(); }
+          fx.fillStyle = '#fff3c4'; fx.beginPath(); fx.arc(0, 0, p.r * .3, 0, 6.283); fx.fill();
+        }
+        fx.restore();
+      }
+    }
+  }
+  P.length = n; fx.globalAlpha = 1;
+  moveRunner(dt);
+  requestAnimationFrame(frame);
+}
+
+/* global touch response */
+let lastTrail = 0;
+addEventListener('pointerdown', e => {
+  ring(e.clientX, e.clientY); sparks(e.clientX, e.clientY, 11, PAL[phase], 110, 8); haptic();
+  if (phase === 2) petals(e.clientX, e.clientY, 2, PAL[2], 8);
+  if (phase === 5) { for (let i = 0; i < 6; i++) rise(e.clientX + rand(-25, 25), e.clientY + rand(-15, 15), i < 3); ring(e.clientX, e.clientY, '#ffd27d', 110, 1.3); }
+}, true);
+addEventListener('pointermove', e => {
+  const now = performance.now();
+  if (now - lastTrail < 45) return;
+  if (e.pointerType !== 'mouse' && !e.buttons) return;
+  lastTrail = now;
+  add({ k: 'dot', x: e.clientX + rand(-5, 5), y: e.clientY + rand(-5, 5), vx: rand(-12, 12), vy: rand(-6, 24), g: 10, drag: 1, life: .7, r: rand(2.500, 5), c: pick(PAL[phase]) });
+}, true);
+
+/* ================= PHASE 1: STARS ================= */
+const MESSAGES = [
+  'نجمة لأنك كنت صديقة يعتمد عليها.',
+  'نجمة لأن قلبك ما بيحمل حقد.',
+  'نجمة لأنك بتحاولي أكثر من مرة.',
+  'نجمة لأنك بتسعي كل يوم.',
+  'نجمة لأنه روحك حلوة وقلبك صافي.',
+  'نجمة لأنك جميلة الأخلاق والخلق.',
+  'نجمة لأنك أفضل شخص في العالم.'
+];
+function starPath(cx, cy, R, r) {
+  const pts = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R;
+    return [cx + q * Math.cos(a), cy + q * Math.sin(a)];
+  });
+  const mix = (a, b, t) => `${(a[0] + (b[0] - a[0]) * t).toFixed(1)} ${(a[1] + (b[1] - a[1]) * t).toFixed(1)}`;
+  let d = '';
+  pts.forEach((v, i) => {
+    const t = i % 2 ? .22 : .34;
+    d += `${i ? 'L' : 'M'}${mix(v, pts[(i + 9) % 10], t)} Q${v[0].toFixed(1)} ${v[1].toFixed(1)} ${mix(v, pts[(i + 1) % 10], t)} `;
+  });
+  return d + 'Z';
+}
+const STAR_D = starPath(100, 106, 108, 78);
+const starArt = id => `<defs><radialGradient id="${id}" cx=".5" cy=".52" r=".56"><stop offset="0" stop-color="#fffaea"/><stop offset=".55" stop-color="#ffeec2"/><stop offset=".85" stop-color="#f7d58c"/><stop offset="1" stop-color="#fff6df"/></radialGradient></defs>
+<path class="glow" d="${STAR_D}" fill="url(#${id})" stroke="#fffdf4" stroke-width="2"/>`;
+
+const stars = [];
+let reading = null, starsDone = false;
+const bigSize = () => Math.min(W * .86, W < 700 ? 300 : 320, H * .5);
+function trayGeom(i) {
+  const oneRow = W >= 720 || H < 540;
+  const size = oneRow ? Math.min(112, (W - 16) / 7) : Math.min(106, (W - 8) / 3.8, H * .135);
+  const bottom = H - 8 - size / 2;
+  if (oneRow) return { size, x: W / 2 + (3 - i) * size, y: bottom, top: H - size - 8 };
+  const row = i < 4 ? 0 : 1, count = row ? 3 : 4, col = row ? i - 4 : i;
+  return { size, x: W / 2 + ((count - 1) / 2 - col) * size * .93, y: bottom - (1 - row) * size * .9, top: H - size * 1.9 - 8 };
+}
+function place(el, x, y, scale, ms, rot = 0) {
+  const S = parseFloat(el.style.width);
+  el.style.transition = ms ? `transform ${ms}ms cubic-bezier(.45,.05,.2,1)` : 'none';
+  el.style.transform = `translate(${x - S / 2}px,${y - S / 2}px) scale(${scale}) rotate(${rot}deg)`;
+}
+function spotlight() {
+  const S = bigSize();
+  return { x: W / 2, y: Math.max(S / 2 + 52, Math.min(H * .38, trayGeom(0).top - S / 2)) };
+}
+function fitText(el, docked) {
+  el.classList.toggle('docked', !!docked);
+  const box = el.querySelector('.msg'), span = box.firstChild, S = parseFloat(el.style.width);
+  let f = S * (docked ? .112 : .068);
+  span.style.fontSize = f + 'px';
+  while ((span.offsetHeight > box.offsetHeight || span.scrollWidth > box.offsetWidth) && f > 8) span.style.fontSize = (f -= .5) + 'px';
+}
+function makeStar(i) {
+  const el = document.createElement('div');
+  el.className = 'star';
+  el.style.width = el.style.height = bigSize() + 'px';
+  el.innerHTML = `<div class="inner"><svg viewBox="0 0 200 200">${starArt('sg' + i)}
+    <circle class="aura" cx="100" cy="104" r="112" fill="none" stroke="#ffe4a6" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="0" transform="rotate(-90 100 104)" style="filter:drop-shadow(0 0 5px #ffd27d)"/></svg>
+    <div class="msg"><span>${MESSAGES[i]}</span></div></div>`;
+  $('#p1').appendChild(el);
+  el.addEventListener('pointerdown', () => reread(i));
+  return el;
+}
+async function showcase(i, x, y, hold) {
+  const el = stars[i];
+  reading = el; el.style.zIndex = 13; fitText(el);
+  $('#headline').classList.add('dim');
+  const c = spotlight();
+  place(el, c.x, c.y, 1, 900);
+  await wait(900);
+  const aura = el.querySelector('.aura');
+  aura.style.transition = 'none'; aura.style.strokeDashoffset = 0; aura.getBoundingClientRect();
+  el.classList.add('reading');
+  aura.style.transition = `stroke-dashoffset ${hold}ms linear, opacity .4s`;
+  aura.style.strokeDashoffset = 703.7;
+  await wait(hold);
+  el.classList.remove('reading');
+  const g = trayGeom(i);
+  fitText(el, true);
+  place(el, g.x, g.y, g.size / parseFloat(el.style.width), 1100);
+  await wait(1100);
+  el.style.zIndex = '';
+  sparks(g.x, g.y, 12, PAL[1], 90, 7);
+  reading = null;
+  if (!starsDone && stars.length < 7 && phase === 1) $('#headline').classList.remove('dim');
+}
+async function spawnStar(x, y) {
+  const i = stars.length, el = makeStar(i);
+  stars.push(el); fitText(el);
+  place(el, x, y, .08, 0); el.getBoundingClientRect();
+  sparks(x, y, 34, PAL[1], 230, 11); ring(x, y, '#ffe6a8', 110, 1);
+  $('#counter').textContent = `${i + 1} / 7`;
+  await showcase(i, x, y, 4500);
+  if (stars.length === 7 && !starsDone) { starsDone = true; await wait(1200); showGo(); }
+}
+function reread(i) {
+  if (phase !== 1) return;
+  const el = stars[i];
+  el.classList.remove('shim'); void el.offsetWidth; el.classList.add('shim');
+  const r = el.getBoundingClientRect();
+  sparks(r.left + r.width / 2, r.top + r.height / 2, 14, PAL[1], 90, 7);
+  if (!reading) { $('#go')?.classList.add('hidden'); showcase(i, 0, 0, 3000).then(() => $('#go')?.classList.remove('hidden')); }
+}
+function placeGo() {
+  const b = $('#go'); if (!b) return;
+  b.style.left = W / 2 + 'px';
+  b.style.top = Math.max(b.offsetWidth / 2 + 44, trayGeom(0).top / 2 + 20) + 'px';
+}
+function showGo() {
+  $('#headline').classList.add('dim');
+  const b = document.createElement('button');
+  b.id = 'go';
+  b.innerHTML = `<svg viewBox="0 0 200 200">${starArt('sgo')}</svg><span>اذهبي لتحصدي باقاتك</span>`;
+  $('#p1').appendChild(b);
+  placeGo();
+  sparks(W / 2, parseFloat(b.style.top), 40, PAL[1], 200, 10);
+  b.addEventListener('click', toBouquet, { once: true });
+}
+addEventListener('pointerdown', e => {
+  if (phase !== 1 || e.target.closest('.star,#go,#mute')) return;
+  if (!reading && stars.length < 7) spawnStar(e.clientX, e.clientY);
+  else { ring(e.clientX, e.clientY, '#fff3d0', 90, 1.1); sparks(e.clientX, e.clientY, 16, PAL[1], 80, 7); }
+});
+
+/* ================= BOTANICAL ENGINE ================= */
+const NS = 'http://www.w3.org/2000/svg';
+const defs = $('#defs'), gradCache = {};
+function grad(a, b, linear) {
+  const key = a + b + (linear ? 'L' : '');
+  if (!gradCache[key]) {
+    const id = 'gr' + Object.keys(gradCache).length;
+    const g = document.createElementNS(NS, linear ? 'linearGradient' : 'radialGradient');
+    g.id = id;
+    if (linear) { g.setAttribute('x1', 0); g.setAttribute('y1', 0); g.setAttribute('x2', 0); g.setAttribute('y2', 1); }
+    else { g.setAttribute('cx', .5); g.setAttribute('cy', .68); g.setAttribute('r', .7); }
+    g.innerHTML = `<stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/>`;
+    defs.appendChild(g); gradCache[key] = `url(#${id})`;
+  }
+  return gradCache[key];
+}
+const f1 = n => +n.toFixed(1);
+const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const line = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const circ = (x, y, r, fill, extra = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" ${extra}/>`;
+const rot = (a, s) => `<g transform="rotate(${f1(a)})">${s}</g>`;
+const radial = (n, off, fn) => Array.from({ length: n }, (_, i) => rot(off + i * 360 / n, fn(i))).join('');
+const petalD = (l, w) => `M0 0C${-w} ${-l * .35} ${-w * .8} ${-l} 0 ${-l}C${w * .8} ${-l} ${w} ${-l * .35} 0 0Z`;
+const pointD = (l, w) => `M0 0C${-w} ${-l * .3} ${-w * .7} ${-l * .75} 0 ${-l}C${w * .7} ${-l * .75} ${w} ${-l * .3} 0 0Z`;
+const frillD = (l, w) => `M0 0L${-w} ${-l * .82}L${-w * .66} ${-l * .76}L${-w * .5} ${-l}L${-w * .18} ${-l * .86}L0 ${-l * 1.04}L${w * .2} ${-l * .86}L${w * .52} ${-l}L${w * .66} ${-l * .77}L${w} ${-l * .82}Z`;
+const edge = 'stroke="#00000018" stroke-width=".6"';
+
+/* every flower is drawn around (0,0), c = [light, deep, centre] */
+const FLOWERS = {
+  tulip: c => path('M-13-6C-17-20-11-27-9-29C-4-24-2-20 0-17C2-20 4-24 9-29C11-27 17-20 13-6C9 9-9 9-13-6Z', grad(c[0], c[1])) +
+    path('M0-30C9-22 11-6 0 6C-11-6-9-22 0-30Z', grad(c[0], c[1]), edge) + line('M-2-22Q-6-10-3 0', '#ffffff66', 1.2),
+  rose: c => radial(5, 10, () => path(petalD(21, 16), grad(c[0], c[1]), edge)) + radial(5, 46, () => path(petalD(15, 12), grad(c[0], c[1]), edge)) +
+    circ(0, 0, 9, grad(c[1], c[0])) + line('M-7 1C-7-9 8-9 7 1C6 7-4 7-4 0C-3-5 4-4 3 1C2 3-1 3-1 0', c[2], 1.7),
+  peony: c => radial(8, 0, () => path(frillD(25, 15), grad(c[0], c[1]), edge)) + radial(7, 25, () => path(petalD(18, 13), grad(c[0], c[1]), edge)) +
+    radial(5, 8, () => path(petalD(11, 9), grad(c[0], c[1]), edge)) + [-3, 1, 4].map((x, i) => circ(x, i % 2 * 4 - 2, 1.8, c[2])).join(''),
+  daisy: c => radial(16, 0, () => path(petalD(19, 4.200), grad(c[0], c[1]), edge)) + circ(0, 0, 6.500, grad('#ffe27a', c[2])) + radial(8, 0, () => circ(0, -4, .9, '#a9660c')),
+  lavender: c => line('M0 22Q2-6 0-30', '#8ba78f', 1.5) + Array.from({ length: 9 }, (_, i) => {
+    const y = 14 - i * 5.500, s = 1 - i * .06;
+    return [-1, 1].map(d => `<ellipse cx="${d * 4 * s}" cy="${y + (d > 0 ? 2 : 0)}" rx="${3.2 * s}" ry="${5 * s}" transform="rotate(${d * 28} ${d * 4 * s} ${y})" fill="${i % 2 ? c[0] : c[1]}"/>`).join('');
+  }).join('') + circ(0, -35, 2.500, c[0]),
+  poppy: c => radial(5, 0, i => path('M0 0C-22-6-20-26-4-23C0-26 14-27 17-17C21-8 10-2 0 0Z', grad(c[1], c[0]), edge)) +
+    circ(0, 0, 6.500, c[2]) + radial(11, 0, () => line('M0-6L0-10', c[2], .9) + circ(0, -10.500, 1.2, c[2])) + circ(-2, -2, 2, '#ffffff33'),
+  babyrose: c => [[-10, 4, .52], [10, 2, .56], [0, -10, .6], [1, 9, .46]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})">${FLOWERS.rose(c)}</g>`).join(''),
+  hydrangea: c => Array.from({ length: 19 }, (_, i) => {
+    const r = i < 1 ? 0 : i < 7 ? 10 : 19, a = i * (i < 7 ? 1.047 : .524);
+    return `<g transform="translate(${f1(r * Math.cos(a))} ${f1(r * Math.sin(a) * .85)}) rotate(${i * 37})">${radial(4, 0, () => path(petalD(7.500, 5.500), grad(c[i % 2], c[1 - i % 2]), edge))}${circ(0, 0, 1.4, c[2])}</g>`;
+  }).join(''),
+  iris: c => [-55, 55, 180].map(a => rot(a, path(petalD(23, 12), grad(c[1], c[0]), edge) + line('M0-3L0-13', c[2], 2.2))).join('') +
+    [-24, 24, 0].map(a => rot(a, path(petalD(29, 9), grad(c[0], c[1]), edge))).join(''),
+  jasmine: c => [[-13, 7, .9], [3, -7, 1.05], [15, 9, .8], [-5, -23, .7]].map(([x, y, s], i) =>
+    `<g transform="translate(${x} ${y}) scale(${s}) rotate(${i * 29})">${radial(5, 0, () => path(pointD(12, 4.500), grad(c[0], c[1]), edge))}${circ(0, 0, 2, c[2])}</g>`).join(''),
+  cherry: c => [[-9, 6, 1], [8, -6, .9], [0, -21, .7]].map(([x, y, s], i) =>
+    `<g transform="translate(${x} ${y}) scale(${s}) rotate(${i * 41})">${radial(5, 0, () => path('M0 0C-10-5-10-15-3-14L0-11L3-14C10-15 10-5 0 0Z', grad(c[0], c[1]), edge))}${radial(5, 36, () => line('M0 0L0-6', c[2], .7) + circ(0, -6, 1, c[2]))}</g>`).join('') + circ(14, -18, 3.500, c[1]),
+  lily: c => radial(6, 0, i => path(pointD(i % 2 ? 27 : 30, i % 2 ? 7 : 10), grad(c[0], c[1]), edge) + line('M0-4L0-20', '#cdbb8c66', .8)) +
+    [-40, -12, 14, 42, 180].map(a => rot(a, line('M0 0Q3-9 0-17', '#d9a63a', 1) + `<ellipse cx="0" cy="-17" rx="1.6" ry="3" fill="${c[2]}"/>`)).join(''),
+  magnolia: c => [-42, 42].map(a => rot(a, path(petalD(27, 15), grad(c[0], c[1]), edge))).join('') +
+    path(petalD(33, 14), grad(c[0], c[1]), edge) + [-19, 19].map(a => rot(a, path(petalD(24, 11), grad('#fffaf4', c[0]), edge))).join('') + circ(0, -3, 3, c[2]),
+  narcissus: c => radial(6, 0, () => path(pointD(21, 11), grad(c[0], c[1]), edge)) +
+    path('M-8-2C-10 9 10 9 8-2C6-6 3-4 0-6C-3-4-6-6-8-2Z', grad('#ffd35c', c[2])) + [-2.500, 0, 2.500].map(x => circ(x, -1, 1.1, '#b86b00')).join(''),
+  orchid: c => [0, 128, 232].map(a => rot(a, path(pointD(17, 8), grad(c[0], c[1]), edge))).join('') +
+    [-78, 78].map(a => rot(a, path(petalD(16, 13), grad(c[0], c[1]), edge))).join('') +
+    path('M0 0C-8 2-10 12-4 13C-2 14-1 11 0 9C1 11 2 14 4 13C10 12 8 2 0 0Z', c[2]) + circ(0, 1, 2.500, '#ffe6a8'),
+  ranunculus: c => [[11, 20, 9], [9, 15, 8], [8, 10.500, 7], [6, 6.500, 5]].map(([n, l, w], i) => radial(n, i * 17, () => path(petalD(l, w), grad(c[i % 2], c[1 - i % 2]), 'stroke="#00000030" stroke-width=".6"'))).join('') + circ(0, 0, 2.500, c[2]),
+  sweetpea: c => [[-8, 6, -25], [7, -8, 20], [-2, -22, -8]].map(([x, y, a], i) =>
+    `<g transform="translate(${x} ${y}) rotate(${a}) scale(${1 - i * .13})">` + path('M0 4C-18 2-20-14-10-13C-11-22 0-18 0-13C0-18 11-22 10-13C20-14 18 2 0 4Z', grad(c[0], c[1]), edge) +
+    path('M0 5C-10 3-8-7 0-4C8-7 10 3 0 5Z', grad(c[1], c[0]), edge) + line('M0 4Q-2 0 0-8', '#ffffff77', .8) + '</g>').join(''),
+  sunflower: c => radial(15, 0, () => path(pointD(23, 6), grad(c[0], c[1]), edge)) + radial(15, 12, () => path(pointD(18, 5), grad(c[1], c[0]))) +
+    circ(0, 0, 9.500, grad('#7a4a1c', c[2])) + radial(10, 0, () => circ(0, -6, 1, '#d99a3d')) + radial(6, 20, () => circ(0, -3, 1, '#c4852f')),
+  carnation: c => radial(9, 0, () => path(frillD(20, 9), grad(c[0], c[1]), edge)) + radial(8, 22, () => path(frillD(14, 7), grad(c[1], c[0]), edge)) +
+    radial(5, 5, () => path(frillD(8, 4.500), grad(c[0], c[1]), edge)) + line('M-13-9L-8-6M10-11L7-6M2 13L1 8', c[2], 1),
+  bell: c => line('M-14 20Q-8-24 18-16', '#5d8a6a', 1.6) + [[-11, 0], [-2, -13], [10, -17], [18, -16]].map(([x, y], i) =>
+    `<g transform="translate(${x} ${y}) rotate(${-12 + i * 8}) scale(${1.1 - i * .1})">` + line('M0 0Q4 1 4 6', '#5d8a6a', 1) +
+    path('M4 5C-3 6-2 14-5 20L-1 18L2 22L4 18L7 22L9 18L13 20C10 14 11 6 4 5Z', grad(c[0], c[1]), edge) + circ(4, 21, 1.3, c[2]) + '</g>').join(''),
+  anemone: c => radial(6, 0, () => path(petalD(22, 17), grad(c[1], c[0]), edge)) + circ(0, 0, 7, c[2]) + radial(14, 0, () => circ(0, -9.500, 1.2, c[2])) + circ(-2, -2, 2, '#8e93ff66'),
+  gyp: c => {
+    let s = '';
+    for (let i = 0; i < 30; i++) {
+      const a = i * 2.4, r = 4.600 * Math.sqrt(i), x = r * Math.cos(a), y = r * Math.sin(a) * .85;
+      s += line(`M0 20Q${f1(x * .2)} 4 ${f1(x)} ${f1(y)}`, '#a9bfa0', .5) + circ(x, y, i % 7 ? 2.6 : 3.2, i % 7 ? c[0] : c[1]) + circ(x, y, .8, c[2]);
+    }
+    return s;
+  },
+  dahlia: c => [[14, 25, 6.500], [13, 19.500, 6], [11, 14, 5.500], [8, 9, 4.500]].map(([n, l, w], i) => radial(n, i * 13, () => path(pointD(l, w), grad(c[0], c[1]), 'stroke="#7a2e1c44" stroke-width=".8"'))).join('') + circ(0, 0, 3, c[2]),
+  cosmos: c => radial(8, 0, () => path('M0 0C-6-6-11-19-6-23L-3-21L0-24L3-21L6-23C11-19 6-6 0 0Z', grad(c[0], c[1]), edge) + line('M0-6L0-17', '#ffffff77', .7)) +
+    circ(0, 0, 5, c[2]) + radial(9, 0, () => circ(0, -5, 1.1, '#ffd36b'))
+};
+
+/* foliage: drawn from (0,0) growing upward ~100 units, c = colour */
+const leafAt = (x, y, a, d, c) => `<g transform="translate(${x} ${f1(y)}) rotate(${a})">${path(d, c, edge)}${line('M0 0L0-8', '#ffffff30', .6)}</g>`;
+const sprig = (n, c, fn, stem = 92) => line(`M0 0Q5 ${-stem / 2} 0 ${-stem}`, c, 1.5) + Array.from({ length: n }, (_, i) => fn(i % 2 ? 1 : -1, -(stem * .28) - i * stem * .72 / n, i)).join('');
+const LEAVES = {
+  eucalyptus: c => sprig(10, c, (d, y, i) => circ(d * 8, y, 7.500 - i * .35, c, 'opacity=".93" ' + edge)),
+  berries: c => sprig(8, c, (d, y, i) => circ(d * 7, y, 6, c, edge) + (i % 3 ? '' : circ(-d * 9, y - 5, 2.800, '#d7c6d9') + circ(-d * 12, y, 2.200, '#d7c6d9'))),
+  olive: c => sprig(12, c, (d, y, i) => leafAt(0, y, d * 48, pointD(21, 4.500), c) + (i === 4 ? `<ellipse cx="${-d * 6}" cy="${y}" rx="3" ry="4.500" fill="#59622e"/>` : '')),
+  sage: c => sprig(8, c, (d, y) => leafAt(0, y, d * 45, petalD(24, 9), c)),
+  fern: c => sprig(22, c, (d, y, i) => leafAt(0, y, d * 68, pointD(24 - i * .8, 3.500), c)),
+  rosemary: c => sprig(26, c, (d, y) => line(`M0 ${f1(y)}l${d * 9} -8`, c, 2)),
+  ruscus: c => sprig(9, c, (d, y) => leafAt(0, y, d * 40, pointD(22, 8), c)),
+  broad: c => [-38, 30, -6].map((a, i) => leafAt(0, -34 - i * 10, a, petalD(46, 24), c)).join(''),
+  blade: c => [-22, -9, 8, 20, 31].map((a, i) => rot(a, path(`M-2 0Q-7 ${-55 - i * 4} ${a > 0 ? 9 : -9} ${-95 + i * 5}Q3 -50 2 0Z`, c))).join(''),
+  sword: c => [-20, -6, 11, 23].map((a, i) => rot(a, path(pointD(112 - i * 9, 7), c, edge))).join(''),
+  tiny: c => sprig(18, c, (d, y) => leafAt(d * 3, y, d * 62, pointD(11, 4), c), 108),
+  twig: c => line('M0 0C-6-40 16-60 6-112M2-52L28-74M4-80L-20-100', '#7b5146', 2.400) + [[28, -74], [-20, -100], [6, -112], [20, -66]].map(([x, y]) => circ(x, y, 3.400, c)).join(''),
+  lance: c => [-34, -14, 18, 36].map((a, i) => rot(a, path(pointD(92 - i % 2 * 18, 9), c, edge) + line('M0 0L0-70', '#ffffff2c', .7))).join(''),
+  ivy: c => sprig(7, c, (d, y) => `<g transform="translate(${d * 11} ${f1(y)}) rotate(${d * 35})">` + path('M0 6C-4 2-12 3-9-3C-12-7-4-7 0-13C4-7 12-7 9-3C12 3 4 2 0 6Z', c, edge) + line('M0 5L0-8', '#d8e6c866', .6) + '</g>'),
+  tendril: c => line('M0 0C-10-40-30-55-26-80C-23-94-10-84-18-78M0-30C18-50 34-60 28-84C24-98 12-86 22-82M0-20Q8-60 2-95C0-106 12-104 8-97', c, 1.3) + [[-12, -46, -50], [14, -56, 50]].map(([x, y, a]) => leafAt(x, y, a, petalD(16, 6), c)).join(''),
+  miller: c => [-32, 0, 30].map(a => rot(a, `<g transform="translate(0 -38)">${line('M0 38L0-28', c, 1.4)}${[0, -12, -24].map((y, i) => [-1, 1].map(d => leafAt(0, y, d * 55, petalD(19 - i * 3, 5), c)).join('')).join('')}${leafAt(0, -28, 0, petalD(13, 5), c)}</g>`)).join(''),
+  serrated: c => [-46, 40, -8].map((a, i) => leafAt(0, -36 - i * 8, a, 'M0 0L-10-7L-8-12L-15-18L-10-22L-13-30L-6-31L0-43L6-31L13-30L10-22L15-18L8-12L10-7Z', c)).join(''),
+  dill: c => [-28, 2, 27].map(a => rot(a, line('M0 0L0-90', c, 1) + [-60, -35, -12, 12, 35, 60].map(b => `<g transform="translate(0 -90) rotate(${b})">${line('M0 0L0-15', c, .8)}${circ(0, -16, 1.5, '#d9e3a0')}</g>`).join('') + [-25, -45, -65].map(y => line(`M0 ${y}l-10 -9M0 ${y}l10 -9`, c, .7)).join(''))).join('')
+};
+
+/* 26 distinct blueprints. stems: [x, y, scale, tilt, flower?, colours?] */
+const BOUQUET_BLUEPRINTS = {
+  A: { f: 'tulip', c: ['#ffd9e4', '#ee7fa3', '#fff'], leaf: 'eucalyptus', lc: '#8fb5a3', stems: [[-34, -108, 1, -24], [0, -134, 1.1, 0], [34, -108, 1, 24]], filler: ['#fffdf2', '#f3ead0', '#d8c58f'] },
+  B: { f: 'rose', c: ['#c92a48', '#68061f', '#3d0010'], leaf: 'olive', lc: '#7e8c5a', stems: [[-22, -96, 1, -10], [21, -100, 1, 10], [0, -122, 1.12, 0]] },
+  C: { f: 'peony', c: ['#fffaf0', '#ecd3ac', '#e0a93c'], leaf: 'sage', lc: '#9cae8e', stems: [[-27, -86, .66, -18], [4, -118, 1.4, 0]] },
+  D: { f: 'daisy', c: ['#ffffff', '#f4efe2', '#e59a12'], leaf: 'fern', lc: '#79ab6a', stems: [[-40, -88, .85, -30], [-6, -134, 1.05, -6], [36, -112, .92, 26]] },
+  E: { f: 'lavender', c: ['#c3aef5', '#8264c4', '#fff'], leaf: 'rosemary', lc: '#a5c0b4', stems: [[-20, -112, 1.05, -10], [1, -134, 1.15, 1], [21, -107, 1, 11]] },
+  F: { f: 'poppy', c: ['#ff8a65', '#e2452e', '#2a1420'], leaf: 'blade', lc: '#739a58', stems: [[-34, -98, .9, -28], [12, -138, 1.02, 14], [33, -84, .76, 34]] },
+  G: { f: 'babyrose', c: ['#ffdcc2', '#f39b74', '#b85a3c'], leaf: 'ruscus', lc: '#3f8660', stems: [[-20, -92, .95, -16], [17, -108, 1.05, 12], [-4, -126, .8, -3]] },
+  H: { f: 'hydrangea', c: ['#cfe8ff', '#86b4e8', '#f4fbff'], leaf: 'broad', lc: '#8fd0ac', stems: [[-25, -96, 1, -12], [20, -114, 1.18, 10]] },
+  I: { f: 'iris', c: ['#8f86f2', '#3b2a94', '#ffd34d'], leaf: 'sword', lc: '#4f8a6e', stems: [[-17, -118, 1, -7], [17, -142, 1.08, 6]] },
+  J: { f: 'jasmine', c: ['#ffffff', '#eef6ea', '#f2cf55'], leaf: 'tiny', lc: '#1f6b4a', stems: [[-38, -76, .95, -46], [-8, -122, 1.05, -12], [34, -112, .9, 48]] },
+  K: { f: 'cherry', c: ['#fff0f5', '#f6adc6', '#b9435f'], leaf: 'twig', lc: '#e88aa8', stems: [[-24, -96, .9, -30], [13, -119, 1.1, 18], [39, -138, .75, 36]] },
+  L: { f: 'lily', c: ['#ffffff', '#f3ebd5', '#c98416'], leaf: 'lance', lc: '#4c8a55', stems: [[-36, -100, .95, -30], [3, -136, 1.1, 0], [38, -98, .9, 32]] },
+  M: { f: 'magnolia', c: ['#ffece2', '#e49a9c', '#c98a3c'], leaf: 'sage', lc: '#a97650', stems: [[-21, -98, 1.08, -17], [19, -126, 1.18, 13]] },
+  N: { f: 'narcissus', c: ['#fffbe0', '#ffe58a', '#f08c00'], leaf: 'blade', lc: '#5f9c93', stems: [[-24, -108, .96, -13], [0, -138, 1.02, 0], [25, -116, .96, 14]] },
+  O: { f: 'orchid', c: ['#fff6f8', '#dca2b8', '#a63d78'], leaf: 'lance', lc: '#55785c', arch: true, stems: [[-4, -140, .95, -8], [27, -130, .9, 16], [45, -104, .78, 34], [52, -75, .6, 52]] },
+  P: { f: 'ranunculus', c: ['#f6b6c4', '#7d1038', '#4a1a2a'], leaf: 'ivy', lc: '#5b8a62', stems: [[-25, -90, .95, -18], [25, -94, .9, 18, null, ['#ffd9df', '#d9788c', '#6a2035']], [0, -122, 1.18, 0]] },
+  Q: { f: 'sweetpea', c: ['#e7c6e4', '#a5699c', '#fff'], leaf: 'tendril', lc: '#8db878', stems: [[-30, -102, .95, -24], [8, -130, 1.05, 5], [34, -96, .85, 30]] },
+  R: { f: 'tulip', c: ['#ff9a86', '#d8343c', '#fff'], leaf: 'miller', lc: '#bccbc8', stems: [[-15, -144, 1.22, -5], [17, -115, 1.12, 11, null, ['#fff8e6', '#f1d6a8', '#fff']]] },
+  S: { f: 'sunflower', c: ['#ffe066', '#f59f00', '#3b2009'], leaf: 'serrated', lc: '#2f6b3a', stems: [[-23, -100, 1.05, -15], [21, -127, 1.12, 11]] },
+  T: { f: 'carnation', c: ['#f5c3cd', '#c5718a', '#8f3b54'], leaf: 'berries', lc: '#8aa598', stems: [[-25, -96, .92, -18], [23, -102, .96, 16], [-2, -128, 1.08, -2]] },
+  U: { f: 'bell', c: ['#c6d0ff', '#6b78d6', '#fff4b0'], leaf: 'fern', lc: '#356f55', stems: [[-24, -100, 1, -20], [7, -128, 1.1, 5], [27, -88, .85, 26]] },
+  V: { f: 'anemone', c: ['#fff7ee', '#c9a6e8', '#1d1b4f'], leaf: 'ruscus', lc: '#2c5a4c', stems: [[-30, -100, .94, -22], [2, -133, 1.1, 1], [31, -96, .88, 24]] },
+  W: { f: 'gyp', c: ['#ffffff', '#ffd3df', '#d9c68a'], leaf: 'eucalyptus', lc: '#a9c3b5', stems: [[-25, -96, 1, -18], [23, -102, 1, 17], [0, -126, 1.15, 0]] },
+  X: { f: 'dahlia', c: ['#ffc7a8', '#ec6f55', '#a8392a'], leaf: 'lance', lc: '#8a7a45', stems: [[-30, -90, .7, -26], [30, -90, .7, 26], [0, -118, 1.3, 0]] },
+  Y: { f: 'babyrose', c: ['#ffd3dc', '#d96590', '#8c2a52'], leaf: 'eucalyptus', lc: '#93b6a6', filler: ['#ffffff', '#ffe4ea', '#e0b98a'], stems: [[-33, -98, .88, -24, 'tulip', ['#ffe6e4', '#eea09c', '#fff']], [33, -98, .88, 24, 'tulip', ['#ffe6e4', '#eea09c', '#fff']], [0, -126, 1.18, 0]] },
+  Z: { f: 'cosmos', c: ['#f0dcff', '#b98ade', '#e08a1e'], leaf: 'dill', lc: '#93bd7c', stems: [[-41, -112, .92, -26], [-3, -148, 1.05, 0], [39, -106, .84, 28]] }
+};
+
+function buildCluster(letter) {
+  const b = BOUQUET_BLUEPRINTS[letter];
+  const stemC = b.leaf === 'twig' ? '#7b5146' : '#5c8a5e';
+  let green = '', stems = '', heads = '';
+  [-30, 4, 31].forEach((a, i) => {
+    const s = i === 1 ? .9 : .82;
+    green += `<g transform="rotate(${a}) scale(${s})"><g class="grow" style="animation-delay:${i * .07}s">${LEAVES[b.leaf](b.lc)}</g></g>`;
+  });
+  if (b.filler) [[-42, -122, .55], [40, -128, .6], [8, -152, .48]].forEach(([x, y, s], i) => {
+    stems += line(`M0 0Q${x * .2} ${y * .55} ${x} ${y}`, '#8fae86', .9);
+    heads += `<g transform="translate(${x} ${y}) scale(${s})"><g class="bloom" style="animation-delay:${.35 + i * .1}s">${FLOWERS.gyp(b.filler)}</g></g>`;
+  });
+  b.stems.forEach(([x, y, s, tilt, kind, colors], i) => {
+    stems += line(b.arch ? `M0 0C-22-90-12-150 ${x} ${y}` : `M0 0Q${f1(x * .15)} ${f1(y * .58)} ${x} ${y}`, stemC, 2.400);
+    heads += `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})"><g class="bloom" style="animation-delay:${.45 + i * .14}s">${FLOWERS[kind || b.f](colors || b.c)}</g></g>`;
+  });
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'cluster');
+  g.innerHTML = `<g class="sway" style="animation-delay:${-rand(0, 5)}s">${green}${stems}${heads}</g>`;
+  return g;
+}
+
+/* ================= PHASE 2: KEYBOARD + BOUQUET ================= */
+let name = '', clusters = [], merged = false, bouquet = null;
+const kb = $('#kb'), keys = {};
+['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach(r => {
+  const row = document.createElement('div'); row.className = 'row';
+  for (const ch of r) {
+    const k = document.createElement('button'); k.className = 'key'; k.textContent = ch;
+    row.appendChild(k); keys[ch] = k;
+  }
+  kb.appendChild(row);
+});
+kb.insertAdjacentHTML('beforeend', '<div class="row util"><button class="key" id="bksp" aria-label="مسح">⌫</button><button class="key" id="space">مسافة</button><button class="key" id="ok">أوكيه</button></div>');
+keys.space = $('#space'); keys.back = $('#bksp'); keys.ok = $('#ok');
+for (const [id, el] of Object.entries(keys)) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); press(id); });
+  el.addEventListener('click', e => { if (e.detail === 0) press(id); }); // keyboard / assistive activation
+}
+addEventListener('keydown', e => {
+  if (phase !== 2 || merged || e.ctrlKey || e.metaKey || e.altKey) return;
+  let id = null;
+  if (/^Key[A-Z]$/.test(e.code)) id = e.code[3];
+  else if (e.code === 'Space') id = 'space';
+  else if (e.key === 'Backspace') id = 'back';
+  else if (e.key === 'Enter') id = 'ok';
+  if (id) { e.preventDefault(); if (!e.repeat) press(id); }
+});
+
+function hitKey(el) {
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  ring(x, y + 8, '#ffc2d4', 34);
+  return { x, y };
+}
+function renderName(animateLast) {
+  const el = $('#nameLine');
+  el.innerHTML = '';
+  [...name].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    if (animateLast && i === name.length - 1) s.className = 'ch';
+    el.appendChild(s);
+  });
+  el.insertAdjacentHTML('beforeend', '<span class="caret"></span>');
+  el.style.fontSize = Math.min(36, (W - 30) / Math.max(1, name.length) / .82) + 'px';
+}
+function setT(el, x, y, r, s) { el.style.transform = `translate(${f1(x)}px,${f1(y)}px) rotate(${f1(r)}deg) scale(${s.toFixed(3)})`; }
+function layoutGarden() {
+  const n = clusters.length; if (!n) return;
+  const a = $('#area').getBoundingClientRect();
+  let best = { s: 0 };
+  for (let rows = 1; rows <= 5; rows++) {
+    const cols = Math.ceil(n / rows), s = Math.min((a.width - 8) / cols / 116, a.height / rows / 182, 1.25);
+    if (s > best.s) best = { s, rows, cols };
+  }
+  const { s, rows, cols } = best, cw = Math.min((a.width - 8) / cols, 150 * s + 20), ch = a.height / rows;
+  clusters.forEach((c, i) => {
+    const row = i / cols | 0, inRow = Math.min(cols, n - row * cols), col = i - row * cols;
+    c.x = W / 2 + (col - (inRow - 1) / 2) * cw + c.jx * s;
+    c.y = a.top + ch * row + ch / 2 + 90 * s;
+    c.s = s * c.js;
+    setT(c.el, c.x, c.y, c.jr, c.s);
+  });
+}
+function clusterColors(c) { const b = BOUQUET_BLUEPRINTS[c.letter]; return [b.c[0], b.c[1], b.lc]; }
+function shimmer(el) { const s = el.querySelector('.sway'); s.classList.remove('bounce'); s.getBoundingClientRect(); s.classList.add('bounce'); }
+function tapCluster(c, e) {
+  shimmer(c.el);
+  petals(e.clientX, e.clientY, 14, clusterColors(c), 22);
+  sparks(e.clientX, e.clientY, 12, [BOUQUET_BLUEPRINTS[c.letter].c[0], '#fff3d0'], 100, 8);
+}
+function press(id) {
+  if (phase !== 2 || merged) return;
+  haptic();
+  const at = hitKey(keys[id]);
+  if (id === 'ok') return confirmName(at);
+  if (id === 'space') {
+    if (name && !name.endsWith(' ') && name.length < 26) { name += ' '; renderName(); }
+    clusters.forEach((c, i) => setTimeout(() => { shimmer(c.el); petals(c.x, c.y - 120 * c.s, 5, clusterColors(c), 26); }, i * 60));
+    ring(W / 2, at.y, '#ffd9e4', Math.max(W, H) * .7, 1.3);
+    return;
+  }
+  if (id === 'back') {
+    const removed = name.slice(-1);
+    name = name.slice(0, -1); renderName();
+    if (removed && removed !== ' ') {
+      const c = clusters.pop();
+      if (c) {
+        petals(c.x, c.y - 110 * c.s, 24, clusterColors(c), 45);
+        c.el.style.pointerEvents = 'none';
+        c.el.style.opacity = 0; setT(c.el, c.x, c.y + 50, c.jr + 14, c.s * .5);
+        setTimeout(() => c.el.remove(), 900);
+        layoutGarden();
+      }
+    }
+    return;
+  }
+  if (clusters.length >= 24 || name.length >= 26) { ring(at.x, at.y, '#ffc2d4', 80); return; }
+  name += id; renderName(true);
+  $('#nudge').style.opacity = 0;
+  add({ k: 'letter', ch: id, x: at.x, y: at.y - 16, vx: rand(-10, 10), vy: -80, g: 0, drag: .8, life: .9, c: '#ffe9ef' });
+  setTimeout(() => sparks(at.x, at.y - 70, 10, PAL[2], 60, 7), 550);
+  const again = clusters.some(c => c.letter === id);
+  const c = { letter: id, el: buildCluster(id), jx: again ? rand(-12, 12) : 0, jr: again ? rand(-11, 11) : rand(-3, 3), js: again ? rand(.9, 1.08) : 1 };
+  c.el.addEventListener('pointerdown', e => tapCluster(c, e));
+  clusters.push(c);
+  $('#flowers').appendChild(c.el);
+  layoutGarden();
+  const bx = c.x, by = c.y - 120 * c.s;
+  comet(at.x, at.y, bx, by, BOUQUET_BLUEPRINTS[id].c[0]);
+  setTimeout(() => sparks(bx, by, 16, ['#ffe6a8', BOUQUET_BLUEPRINTS[id].c[0]], 55, 6), 900);
+}
+
+async function confirmName(at) {
+  if (!name.trim() || !clusters.length) {
+    const l = $('#nameLine');
+    l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake');
+    $('#nudge').style.opacity = 1;
+    ring(W / 2, l.getBoundingClientRect().top + 24, '#ff9dbb', 130, 1);
+    setTimeout(() => $('#nudge').style.opacity = 0, 2200);
+    return;
+  }
+  merged = true;
+  for (let i = 0; i < 40; i++) setTimeout(() => {
+    const a = i * .5, r = 12 + i * 2.2;
+    sparks(at.x + Math.cos(a) * r, at.y + Math.sin(a) * r * .6, 2, PAL[2], 20, 8);
+  }, i * 18);
+  await wait(750);
+  $('#dock').classList.add('away');
+  $('#p2 h2').style.cssText = 'transition:opacity .8s;opacity:0';
+  await wait(650);
+  buildBouquet();
+  await wait(3600);
+  showEnvelope();
+}
+
+/* arrange her own clusters into a single hand-tied bouquet */
+function bouquetGeom() {
+  const n = clusters.length;
+  const spread = n === 1 ? 0 : Math.min(40, 9 + n * 4.500);
+  const sin = Math.sin(spread * Math.PI / 180);
+  const k = Math.min(H * .66 / 275, (W - 24) / (2 * 165 * sin + 125), 2.400);
+  return { n, spread, k, x: W / 2, y: H / 2 + 45 * k, wx: clamp(.62 + sin * .8, .65, 1.15) };
+}
+function arrange() {
+  const G = bouquet = bouquetGeom(), n = G.n;
+  const layers = n <= 2 ? 1 : n <= 6 ? 2 : 3;
+  const sizes = Array(layers).fill(0).map((_, i) => Math.floor(n / layers) + (i < n % layers ? 1 : 0));
+  const scales = layers === 1 ? [1] : layers === 2 ? [1, .74] : [1, .8, .59];
+  let idx = 0;
+  sizes.forEach((count, layer) => {
+    const span = G.spread * [1, .82, .62][layer];
+    for (let j = 0; j < count; j++) {
+      const c = clusters[idx++];
+      let angle = count === 1 ? (layers > 1 ? (layer % 2 ? 5 : -5) : 0) : -span + 2 * span * j / (count - 1);
+      if (n === 2) angle = j ? 11 : -11;
+      const edgeDrop = 1 - .08 * Math.abs(angle) / 40;
+      c.x = G.x; c.y = G.y; c.s = G.k * scales[layer] * edgeDrop * (.96 + .08 * c.js - .06);
+      c.jr = angle;
+      setT(c.el, c.x, c.y, angle, c.s);
+    }
+  });
+}
+function svgGroup(parent, html) {
+  const g = document.createElementNS(NS, 'g');
+  g.innerHTML = html; parent.appendChild(g); return g;
+}
+let wraps = [];
+function placeWraps() {
+  const { x, y, k, wx } = bouquet;
+  wraps.forEach(w => w.setAttribute('transform', `translate(${x} ${y}) scale(${k * (w.dataset.flat ? 1 : wx)} ${k})`));
+}
+function buildBouquet() {
+  arrange();
+  const paper = grad('#fff3e6', '#eecbc4', true), inner = grad('#f6dcd5', '#d9a9ab', true), satin = grad('#ffd6e4', '#e87fa6', true), deep = grad('#d86b93', '#a94670', true);
+  setTimeout(() => {
+    const back = svgGroup($('#wrapBack'), `<g class="wrapIn">${path('M0 26L-92-96Q-72-90-60-112Q-30-102-8-126Q22-104 48-118Q64-94 94-100Z', inner, 'opacity=".96"')}${line('M-92-96L0 26L94-100M-8-126L0 26', '#ffffff55', 1)}</g>`);
+    wraps.push(back);
+    sparks(bouquet.x, bouquet.y, 30, PAL[2], 190, 9);
+  }, 600);
+  setTimeout(() => {
+    const tails = [-14, -6, 2, 9, 15].map((x, i) => line(`M${x * -.2} 0Q${x * .4} 34 ${x * 1.3} ${66 + i % 2 * 9}`, i % 2 ? '#6d9a6c' : '#4f7f55', 2.600)).join('');
+    const front = svgGroup($('#wrapFront'), `<g class="wrapIn">${tails}
+      ${path('M-72-70Q-40-48 4-38L17 4L30 58Q0 70-30 58L-13 4Z', paper)}
+      ${path('M74-72Q34-44-16-34L-13 4L-4 56Q18 66 30 58L13 4Z', grad('#fffaf1', '#f3d8cd', true), 'opacity=".97"')}
+      ${line('M-72-70Q-40-48 4-38M74-72Q34-44-16-34', '#ffffffcc', 1.4)}${line('M-16-34L-11 2M-60-58L-12 3M62-60L13 3', '#c99a9155', 1)}</g>`);
+    wraps.push(front);
+    const loopD = 'M-3 0C-22-26-52-24-50-6C-49 12-24 14-3 3Z';
+    const bow = svgGroup($('#bowLayer'), `<g class="sway">
+      <g class="band">${path('M-18-6Q0-2 18-6L17 7Q0 11-17 7Z', satin)}</g>
+      <g class="tail">${path('M-4 3C-14 20-10 34-32 55L-23 52L-21 63C-6 44-6 22 5 5Z', satin)}${path('M4 3C16 18 10 36 30 50L21 50L22 60C3 45 6 22-5 5Z', deep)}${line('M-3 7C-10 24-9 37-26 54', '#fff9', 1.1)}</g>
+      <g class="loop">${[1, -1].map(d => `<g transform="scale(${d} 1)">${path(loopD, satin, 'stroke="#c5557f55"')}${path('M-6 0C-20-14-40-15-41-5C-40 4-23 6-6 2Z', deep)}${line('M-13-15C-30-24-46-19-46-8', '#ffffffcc', 1.8)}${line('M-10 2Q-26 9-40 7', '#a9467066', 1.2)}</g>`).join('')}
+        <rect x="-8" y="-8" width="16" height="16" rx="6" fill="${satin}" stroke="#c5557f88"/>${line('M-3-6Q-6 0-3 6', '#ffffffaa', 1.2)}</g></g>`);
+    bow.id = 'bow'; bow.dataset.flat = 1;
+    bow.addEventListener('pointerdown', e => {
+      shimmer(bow);
+      petals(e.clientX, e.clientY, 18, ['#ffd6e4', '#e87fa6', '#fff1f5'], 20);
+      clusters.forEach(c => shimmer(c.el));
+    });
+    wraps.push(bow);
+    placeWraps();
+    sparks(bouquet.x, bouquet.y, 36, PAL[2], 170, 10);
+  }, 1550);
+  setTimeout(() => { placeWraps(); }, 620);
+}
+
+async function toBouquet() {
+  if (phase !== 1) return;
+  const b = $('#go'), x = W / 2, y = parseFloat(b.style.top);
+  phase = 2;
+  for (let i = 0; i < 4; i++) setTimeout(() => ring(x, y, '#ffdf9a', Math.max(W, H) * (.4 + i * .2), 1.3), i * 110);
+  sparks(x, y, 110, ['#ffe6a8', '#ffd27d', '#fff8e7'], 620, 12);
+  $('#p1').classList.add('gone');
+  $('#bgBlush').style.opacity = 1; skyC.style.opacity = .25;
+  setTimeout(() => $('#p1').classList.add('hidden'), 1000);
+  await wait(450);
+  const p2 = $('#p2'); p2.classList.remove('hidden'); p2.getBoundingClientRect(); p2.classList.remove('gone');
+  setTimeout(() => { skyC.style.opacity = '0'; }, 1400);
+}
+
+/* ================= PHASE 3: ENVELOPE + LETTER ================= */
+const env = $('#env'), hint = $('#envHint'), paperEl = $('#paper'), scroller = $('#scroll'), doneBtn = $('#done');
+const LETTER = [
+  'يارو…',
+  'يمكن إنتِ نفسك ما بتعرفي قدّيش إنتِ فعلاً أفضل شخص بهالكوكب، وأحسن حدا بالعالم، وأفضل بكثير مما بتتوقعي أو بتتصوري.\nإنتِ إنسان نقي، ووجود حدا بصفائك وقلبك إشي نادر جداً.',
+  'وبحب تتأكدي من شغلة وحدة دايماً: شو ما كانت مشاكلك، رح نحلها أنا وإنتِ. ولو كنتِ حكيتي عن الموضوع مرة ومرتين وثلاث… عادي جداً، عيديها مرة ومرتين وثلاث، ورح تظلي تعيدي فيها وأنا رح أظل أسمعلك في كل مرة بنفس الشغف والاهتمام لحد ما تبطلي تفكري فيها تماماً.',
+  'شو ما كانت مشاكلك، صغيرة ولا كبيرة، أنا رح أسمعها، وعمرها ما رح تكون مشكلة تافهة أو بسيطة ما دامها ضايقتك أو أخذت من بالك.'
+];
+let letterState = 'sealed';
+function envRest() {
+  const { x, y, k } = bouquet;
+  const w = clamp(62 * k, 78, 118);
+  return { x, y: Math.min(y + 34 * k, H - w * .33 - 52), s: w / 260, w };
+}
+function setEnv(x, y, s) { env.style.transform = `translate(${x - 130}px,${y - 85}px) scale(${s})`; }
+function placeHint() {
+  const r = envRest();
+  hint.style.left = r.x + 'px'; hint.style.top = r.y + r.w * .34 + 6 + 'px';
+}
+function showEnvelope() {
+  phase = 3;
+  const r = envRest();
+  env.classList.remove('hidden'); env.style.transition = 'none'; env.style.opacity = 0; setEnv(r.x, r.y - 40, r.s * .4);
+  env.getBoundingClientRect(); env.style.transition = ''; env.style.opacity = 1; setEnv(r.x, r.y, r.s);
+  hint.classList.remove('hidden'); placeHint();
+  sparks(r.x, r.y, 26, PAL[3], 130, 9);
+}
+const readScale = () => Math.min(1.3, (W - 32) / 260);
+async function openLetter() {
+  if (letterState !== 'sealed' || phase !== 3) return;
+  letterState = 'opening';
+  hint.classList.add('hidden');
+  const r = envRest();
+  sparks(r.x, r.y, 60, ['#ffd6e4', '#ffeac0', '#f4a6b8'], 260, 11); ring(r.x, r.y, '#ffc2d4', 140, 1);
+  await wait(350);
+  $('#dim').classList.add('on');
+  $('#garden').style.transform = W >= 900 ? `translate(${W * .27}px,0px) scale(.95)` : `translate(0px,${-H * .21}px) scale(.95)`;
+  setEnv(W / 2, H * .56, readScale());
+  await wait(1150);
+  env.classList.add('open');
+  await wait(950);
+  paperEl.classList.add('out');
+  setEnv(W / 2, H - 40, readScale());
+  env.style.opacity = 0;
+  sparks(W / 2, H * .5, 30, PAL[3], 220, 9);
+  await wait(1100);
+  env.style.visibility = 'hidden';
+  await typeLetter();
+  doneBtn.classList.add('on');
+  letterState = 'read';
+}
+async function typeLetter() {
+  scroller.innerHTML = '';
+  for (const text of LETTER) {
+    const p = document.createElement('p');
+    p.style.whiteSpace = 'pre-line';
+    scroller.appendChild(p);
+    for (let i = 1; i <= text.length; i++) {
+      const ch = text[i - 1], next = text[i] || '';
+      // zero-width joiner keeps the newest Arabic letter in its connected form
+      p.textContent = text.slice(0, i) + (/[\u0626-\u064A]/.test(next) ? '\u200D' : '');
+      const over = p.getBoundingClientRect().bottom - (scroller.getBoundingClientRect().bottom - 14);
+      if (over > 0) scroller.scrollTop += over;
+      await wait(/[.…:]/.test(ch) ? 430 : /[،؟!]/.test(ch) ? 260 : ch === '\n' ? 380 : 46);
+    }
+    await wait(350);
+  }
+}
+async function closeLetter(e) {
+  if (letterState !== 'read') return;
+  letterState = 'closed';
+  ring(e.clientX, e.clientY, '#ffd27d', 150, 1); sparks(e.clientX, e.clientY, 36, PAL[3], 200, 10);
+  doneBtn.classList.remove('on');
+  await wait(350);
+  env.style.visibility = ''; env.style.opacity = 1;
+  setEnv(W / 2, H * .56, readScale());
+  paperEl.classList.remove('out');
+  await wait(1100);
+  env.classList.remove('open');
+  await wait(1000);
+  const r = envRest();
+  setEnv(r.x, r.y, r.s);
+  $('#dim').classList.remove('on');
+  $('#garden').style.transform = '';
+  await wait(1200);
+  sparks(r.x, r.y, 24, PAL[3], 120, 8);
+  await wait(1000);
+  startQuiz();
+}
+env.addEventListener('click', openLetter);
+hint.addEventListener('click', openLetter);
+paperEl.addEventListener('click', closeLetter);
+paperEl.addEventListener('pointerdown', e => {
+  for (let i = 0; i < 9; i++) add({ k: 'dot', x: e.clientX + rand(-22, 22), y: e.clientY + rand(-14, 14), vx: rand(-20, 20), vy: rand(-45, -8), g: -4, drag: .8, life: rand(.9, 1.8), r: rand(3, 7), c: pick(['#e0a93c', '#c98a2e', '#f4c86a']) });
+});
+
+/* ================= PHASE 4: QUESTIONS ================= */
+const card = $('#card');
+let runner = null;
+
+function toast(text) {
+  const t = $('#toast'); t.textContent = text; t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 3000);
+}
+async function startQuiz() {
+  phase = 4;
+  env.style.opacity = 0; env.style.pointerEvents = 'none';
+  $('#garden').style.opacity = 0; $('#garden').style.visibility = 'hidden';
+  $('#p2').classList.add('hidden');
+  setTimeout(() => env.classList.add('hidden'), 800);
+  skyC.style.opacity = .5;
+  await wait(700);
+  $('#p4').classList.remove('hidden');
+  await yesNo({ text: 'هل أنتِ أفضل شخص في العالم؟', stay: 'yes', roam: false, say: 'كنت عارف' });
+  await yesNo({ text: 'هل لديكِ أي عيوب؟', stay: 'no', roam: true, say: 'يس بعرف' });
+  await speedometer();
+  await yesNo({ text: 'رح نتقاسم الزعل أنا وأنتي؟', stay: 'yes', roam: true, last: true });
+  finale();
+}
+async function showCard(html) {
+  card.classList.add('out');
+  await wait(450);
+  card.innerHTML = html;
+  card.getBoundingClientRect();
+  card.classList.remove('out');
+}
+const BTN = { yes: ['green', 'نعم', ['#4ee0a8', '#b7ffdf', '#ffe6a8']], no: ['red', 'لا', ['#ff6b87', '#ffc0cc', '#ffe6a8']] };
+function yesNo({ text, stay, roam, say, last }) {
+  return new Promise(async resolve => {
+    const flee = stay === 'yes' ? 'no' : 'yes';
+    const slot = id => id === stay ? `<button class="ans ${BTN[id][0]}" id="stay">${BTN[id][1]}</button>` : '<div class="slot"></div>';
+    await showCard(`<div id="q">${text}</div><div class="answers">${slot('yes')}${slot('no')}</div>`);
+    const el = document.createElement('div');
+    el.id = 'runner'; el.className = 'ans ' + BTN[flee][0]; el.textContent = BTN[flee][1];
+    el.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el);
+    // never clickable: pointer-events is none, so dodging is done by measuring the pointer's distance
+    runner = { el, roam, colors: BTN[flee][2], x: 0, y: 0, vx: 0, vy: 0, w: 128, h: 58, home: true, started: performance.now(), cool: 0, trail: 0 };
+    homeRunner();
+    el.animate([{ opacity: 0 }, { opacity: 1 }], 400);
+    const btn = $('#stay');
+    let answered = false;
+    btn.addEventListener('pointerdown', e => {
+      const r = btn.getBoundingClientRect(), i = document.createElement('i');
+      i.style.left = e.clientX - r.left + 'px'; i.style.top = e.clientY - r.top + 'px';
+      btn.appendChild(i); setTimeout(() => i.remove(), 700);
+    });
+    btn.addEventListener('click', async () => {
+      if (answered) return; answered = true;
+      btn.classList.add('sheen');
+      const r = btn.getBoundingClientRect();
+      sparks(r.left + r.width / 2, r.top + r.height / 2, 70, BTN[stay][2], 330, 11);
+      sparks(runner.x + 64, runner.y + 29, 24, runner.colors, 120, 9);
+      el.remove(); runner = null;
+      if (last) Sound.fadeOut(15); // من لحظة آخر ضغطة
+      if (say) { toast(say); await wait(3000); } else await wait(900);
+      resolve();
+    });
+  });
+}
+function homeRunner() {
+  if (!runner || !runner.home) return;
+  const slot = card.querySelector('.slot'); if (!slot) return;
+  const r = slot.getBoundingClientRect();
+  runner.x = r.left; runner.y = r.top; drawRunner();
+}
+function drawRunner() { runner.el.style.transform = `translate(${runner.x}px,${runner.y}px)`; }
+const overlaps = (x, y, w, h, r, m) => x < r.right + m && x + w > r.left - m && y < r.bottom + m && y + h > r.top - m;
+function blocked(x, y) {
+  const { w, h } = runner;
+  return x < 16 || y < 16 || x + w > W - 16 || y + h > H - 16 ||
+    overlaps(x, y, w, h, card.getBoundingClientRect(), 4) || overlaps(x, y, w, h, $('#mute').getBoundingClientRect(), 6);
+}
+function freeSpot(px, py) {
+  const spots = [];
+  for (let gx = 0; gx <= 8; gx++) for (let gy = 0; gy <= 14; gy++) {
+    const x = 16 + gx / 8 * (W - 32 - runner.w), y = 16 + gy / 14 * (H - 32 - runner.h);
+    if (!blocked(x, y)) spots.push([x, y, Math.hypot(x + 64 - px, y + 29 - py)]);
+  }
+  if (!spots.length) { // very short screens: use whichever corner is farthest
+    return [[16, H - 74], [W - 144, H - 74], [W - 144, 16], [16, 56]].sort((a, b) => Math.hypot(b[0] - px, b[1] - py) - Math.hypot(a[0] - px, a[1] - py))[0];
+  }
+  spots.sort((a, b) => b[2] - a[2]);
+  return pick(spots.slice(0, Math.max(1, spots.length / 3 | 0)));
+}
+function setVelocity() {
+  const a = rand(0, 6.283), v = rand(85, 125);
+  runner.vx = Math.cos(a) * v; runner.vy = Math.sin(a) * v;
+}
+function dodge(px, py) {
+  if (!runner || performance.now() < runner.cool) return;
+  const [x, y] = freeSpot(px, py);
+  const ox = runner.x, oy = runner.y;
+  for (let i = 0; i < 14; i++) {
+    const t = i / 14;
+    add({ k: 'dot', x: ox + 64 + (x - ox) * t + rand(-10, 10), y: oy + 29 + (y - oy) * t + rand(-10, 10), vx: rand(-20, 20), vy: rand(-20, 20), g: 20, drag: 1, life: .35 + t * .5, r: rand(4, 9), c: pick(runner.colors) });
+  }
+  runner.home = false; runner.x = x; runner.y = y;
+  runner.cool = performance.now() + 110;
+  runner.el.style.transition = 'transform .2s cubic-bezier(.2,.9,.3,1)';
+  drawRunner(); setVelocity();
+}
+function moveRunner(dt) {
+  if (!runner || !runner.roam) return;
+  const now = performance.now();
+  if (now - runner.started < 900 || now < runner.cool + 110) return;
+  if (runner.home) { dodge(W / 2, H / 2); return; }
+  runner.el.style.transition = 'none';
+  const nx = runner.x + runner.vx * dt, ny = runner.y + runner.vy * dt;
+  if (blocked(nx, runner.y)) runner.vx *= -1; else runner.x = nx;
+  if (blocked(runner.x, ny)) runner.vy *= -1; else runner.y = ny;
+  drawRunner();
+  if (now - runner.trail > 70) {
+    runner.trail = now;
+    add({ k: 'dot', x: runner.x + rand(20, 108), y: runner.y + rand(12, 46), vx: -runner.vx * .25, vy: -runner.vy * .25, g: 15, drag: 1, life: .8, r: rand(3, 7), c: pick(runner.colors) });
+  }
+}
+function guard(e) {
+  if (!runner) return;
+  const t = e.touches ? e.touches[0] : e;
+  if (!t) return;
+  const x = t.clientX, y = t.clientY;
+  const dx = Math.max(runner.x - x, 0, x - runner.x - runner.w), dy = Math.max(runner.y - y, 0, y - runner.y - runner.h);
+  const near = Math.hypot(dx, dy);
+  // the gap between the two buttons is 18px, so a 14px margin never fires from the stationary one
+  const onStay = e.target.closest && e.target.closest('#stay');
+  if (near < (e.pointerType === 'mouse' ? 44 : 14) && !onStay) {
+    if (e.cancelable && e.type !== 'pointermove') e.preventDefault();
+    dodge(x, y);
+  }
+}
+['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'mousemove', 'click'].forEach(t => addEventListener(t, guard, { capture: true, passive: false }));
+
+/* ---------- speedometer ---------- */
+function speedometer() {
+  return new Promise(async resolve => {
+    const cx = 150, cy = 135, ang = v => -120 + (v - 1) / 99 * 240;
+    const pt = (a, r) => [f1(cx + r * Math.sin(a * Math.PI / 180)), f1(cy - r * Math.cos(a * Math.PI / 180))];
+    const arc = `M${pt(-120, 93)}A93 93 0 1 1 ${pt(120, 93)}`;
+    let ticks = '', labels = '';
+    for (let i = 0; i <= 50; i++) {
+      const v = 1 + i * 99 / 50, a = ang(v);
+      ticks += `<line class="tick" data-v="${v}" x1="${pt(a, i % 5 ? 108 : 104)[0]}" y1="${pt(a, i % 5 ? 108 : 104)[1]}" x2="${pt(a, 116)[0]}" y2="${pt(a, 116)[1]}" stroke="#5a4a63" stroke-width="${i % 5 ? 1.6 : 3}" stroke-linecap="round"/>`;
+    }
+    for (const v of [1, 20, 40, 60, 80, 100]) { const [x, y] = pt(ang(v), 73); labels += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#f4e6d8" font-family="Cairo,sans-serif">${v}</text>`; }
+    await showCard(`<div id="q">كم تقيمي يارو من عشرة؟</div><div id="gaugeBox">
+      <svg id="gauge" viewBox="14 0 272 224" direction="ltr">
+        <defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f1ea"/><stop offset=".3" stop-color="#77717e"/><stop offset=".55" stop-color="#e4dde0"/><stop offset=".8" stop-color="#4c4655"/><stop offset="1" stop-color="#c9c1c6"/></linearGradient>
+        <radialGradient id="dial"><stop offset=".3" stop-color="#2a1d3b"/><stop offset="1" stop-color="#0e0818"/></radialGradient></defs>
+        <g transform="translate(150 112) scale(.86) translate(-150 -135)">
+          <circle cx="150" cy="135" r="127" fill="url(#dial)"/>
+          <circle id="rim" cx="150" cy="135" r="127" fill="none" stroke="url(#metal)" stroke-width="8"/>
+          <circle cx="150" cy="135" r="121" fill="none" stroke="#ffffff1c" stroke-width="1"/>
+          <path d="${arc}" fill="none" stroke="#ffffff14" stroke-width="9" stroke-linecap="round"/>
+          <path id="prog" d="${arc}" fill="none" stroke-width="9" stroke-linecap="round" pathLength="100"/>
+          ${ticks}${labels}
+          <g id="needle"><path d="M146 141L149.200 36L150.800 36L154 141Z" fill="#ff7a59" style="filter:drop-shadow(0 0 5px #ff9b6b)"/></g>
+          <circle cx="150" cy="135" r="13" fill="url(#metal)"/><circle cx="150" cy="135" r="5" fill="#2a1d3b"/>
+          <text id="read" x="150" y="206" text-anchor="middle" font-size="34" font-weight="700" fill="#fff1d6" font-family="Cormorant Garamond,serif">1%</text>
+        </g>
+      </svg>
+      <input id="slider" type="range" min="1" max="100" value="1" aria-label="التقييم من 1 إلى 100"></div><div id="gmsg"></div>`);
+    const slider = $('#slider'), needle = $('#needle'), prog = $('#prog'), read = $('#read'), rim = $('#rim'), msg = $('#gmsg');
+    const tickEls = [...card.querySelectorAll('.tick')];
+    let done = false, lastJudge = 0, lastSpark = 0;
+    const colorFor = v => `hsl(${v < 70 ? 30 + v * .24 : 47 + (v - 70) * 3.3},85%,${v > 85 ? 52 : 58}%)`;
+    function tip(v) {
+      const m = $('#needle').ownerSVGElement.querySelector('#rim').getBoundingClientRect();
+      const a = ang(v) * Math.PI / 180, r = m.width * .38;
+      return [m.left + m.width / 2 + r * Math.sin(a), m.top + m.height / 2 - r * Math.cos(a)];
+    }
+    function update() {
+      const v = +slider.value, col = colorFor(v);
+      needle.setAttribute('transform', `rotate(${ang(v)} ${cx} ${cy})`);
+      prog.style.stroke = col; prog.style.strokeDasharray = `${(v - 1) / 99 * 100 + .01} 200`;
+      prog.style.filter = `drop-shadow(0 0 5px ${col})`;
+      tickEls.forEach(t => t.setAttribute('stroke', +t.dataset.v <= v + .01 ? colorFor(+t.dataset.v) : '#5a4a63'));
+      read.textContent = v + '%'; read.style.fill = v === 100 ? '#6ef0b4' : '#fff1d6';
+      slider.style.setProperty('--v', (v - 1) / 99 * 100 + '%');
+    }
+    async function win() {
+      done = true; slider.value = 100; update(); slider.disabled = true;
+      msg.textContent = 'أحسنتِ الإجابة'; msg.style.color = '#8af5c4';
+      const r = rim.getBoundingClientRect();
+      for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; sparks(r.left + r.width / 2 + Math.cos(a) * r.width / 2, r.top + r.height / 2 + Math.sin(a) * r.height / 2, 5, ['#ffd27d', '#4ee0a8', '#fff3d0'], 130, 10); }
+      await wait(3000);
+      resolve();
+    }
+    slider.addEventListener('input', () => {
+      if (done) return;
+      msg.textContent = ''; rim.classList.remove('bad'); update();
+      const v = +slider.value;
+      read.style.opacity = .7; requestAnimationFrame(() => read.style.opacity = 1);
+      if (v === 100) return win();
+      const now = performance.now();
+      if (now - lastSpark > 50) { lastSpark = now; const [x, y] = tip(v); sparks(x, y, 3, ['#ffd27d', '#fff3d0'], 60, 6); }
+    });
+    function judge() {
+      const now = performance.now();
+      if (done || now - lastJudge < 400 || +slider.value >= 100) return;
+      lastJudge = now;
+      msg.textContent = 'هذا غير حقيقي'; msg.style.color = '#ff9aae';
+      rim.classList.add('bad'); setTimeout(() => rim.classList.remove('bad'), 800);
+      const p4 = $('#p4'); p4.classList.remove('quake'); void p4.offsetWidth; p4.classList.add('quake');
+      haptic();
+    }
+    ['pointerup', 'touchend', 'change'].forEach(t => slider.addEventListener(t, () => setTimeout(judge, 0)));
+    update();
+  });
+}
+
+/* ================= PHASE 5 ================= */
+async function finale() {
+  card.classList.add('out');
+  await wait(500);
+  phase = 5;
+  $('#p4').classList.add('hidden');
+  $('#bgBlush').style.opacity = .2; skyC.style.opacity = 1;
+  const g = $('#garden');
+  g.style.visibility = 'visible'; g.style.opacity = .26;
+  $('#wrapBack').style.pointerEvents = 'none';
+  const p5 = $('#p5'); p5.classList.remove('hidden'); p5.getBoundingClientRect(); p5.classList.add('on');
+  for (let i = 0; i < 40; i++) rise(rand(0, W), rand(H * .5, H), i % 7 === 0);
+  await Sound.fadeOut(15);
+  $('#again').classList.remove('hidden');
+}
+$('#again').addEventListener('click', () => location.reload());
+
+/* ================= RESIZE + START ================= */
+function relayout() {
+  resizeCanvas();
+  stars.forEach(el => {
+    if (el === reading) return;
+    const i = stars.indexOf(el), g = trayGeom(i);
+    place(el, g.x, g.y, g.size / parseFloat(el.style.width), 0);
+  });
+  placeGo();
+  if (merged && bouquet) {
+    arrange(); placeWraps();
+    if (phase === 3) {
+      const r = envRest();
+      if (letterState === 'sealed') { setEnv(r.x, r.y, r.s); placeHint(); }
+    }
+  } else layoutGarden();
+  homeRunner();
+  if (runner && !runner.home && blocked(runner.x, runner.y)) { runner.cool = 0; dodge(W / 2, H / 2); }
+}
+let rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(relayout, 120); });
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('dblclick', e => e.preventDefault());
+resizeCanvas();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
